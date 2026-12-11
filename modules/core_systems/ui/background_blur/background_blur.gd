@@ -6,16 +6,10 @@ extends ColorRect
 func is_enabled() -> bool:
 	return color.is_equal_approx(Color.WHITE)
 
-func show_blur() -> Tween:
+func show_blur() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
-	var tween := create_tween()
-	tween.tween_property(self, "color", Color.WHITE, .25)
-	tween.set_trans(Tween.TRANS_QUAD)
-	return tween
+	color = Color.WHITE
 
-func hide_blur() -> Tween:
+func hide_blur() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	var tween := create_tween()
-	tween.tween_property(self, "color", Color.TRANSPARENT, .25)
-	tween.set_trans(Tween.TRANS_QUAD)
-	return tween
+	color = Color.TRANSPARENT

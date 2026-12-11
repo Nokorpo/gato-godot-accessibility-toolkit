@@ -9,8 +9,6 @@ signal closed
 
 ## A reference to the parent scene, removed when the "Quit" option is selected.
 @onready var _parent_scene: Node = get_parent()
-## Waits for some time after the menu button is pressed before opening/closing it again.
-@onready var _cooldown_timer: Timer = $OpenMenuCooldown
 
 @onready var _button_list_container: VBoxContainer = $Control/MarginContainer/PanelContainer/VBoxContainer
 
@@ -48,6 +46,9 @@ func _is_back_input(event: InputEvent) -> bool:
 	) and event.is_pressed()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
+
 	if _opened_menu != null and _is_back_input(event):
 		_cancel_audio.play()
 		_opened_menu.hide()
@@ -56,14 +57,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if event.is_action("game_menu") and event.is_pressed() and _cooldown_timer.is_stopped():
-		_cooldown_timer.start()
+	if event.is_action("game_menu") and event.is_pressed():
 		_toggle_visibility()
 		get_viewport().set_input_as_handled()
 
 func _toggle_visibility() -> void:
 	if visible:
-		await $BackgroundBlur.hide_blur().finished
+		$BackgroundBlur.hide_blur()
 		get_tree().paused = false
 		visible = false
 		closed.emit()
@@ -71,7 +71,7 @@ func _toggle_visibility() -> void:
 		visible = true
 		get_tree().paused = true
 		_button_list_container.get_child(0).grab_focus()
-		await $BackgroundBlur.show_blur().finished
+		$BackgroundBlur.show_blur()
 
 	if _opened_menu != null:
 		_opened_menu.hide()
